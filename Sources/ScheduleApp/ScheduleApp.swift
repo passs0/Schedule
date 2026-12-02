@@ -32,6 +32,12 @@ struct ScheduleApp: App {
         }
         .defaultSize(width: 1280, height: 800)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") {
+                    UpdateChecker.check(repo: "passs0/Schedule", appName: "Schedule")
+                }
+            }
+
             CommandGroup(replacing: .newItem) {
                 Button("New Project…") {
                     NotificationCenter.default.post(name: .scheduleNewProject, object: nil)
