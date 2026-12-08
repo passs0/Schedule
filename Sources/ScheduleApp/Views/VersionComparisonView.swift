@@ -269,7 +269,7 @@ struct VersionComparisonView: View {
                             .foregroundStyle(barColor)
                             .offset(x: x)
                     } else {
-                        RoundedRectangle(cornerRadius: 4)
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .fill(barColor.opacity(0.75))
                             .frame(width: w, height: 14)
                             .offset(x: x)
