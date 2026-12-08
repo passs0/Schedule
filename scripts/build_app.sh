@@ -10,9 +10,9 @@ RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
 echo "Building ${APP_NAME} (release, size-optimized, dead-stripped)..."
 cd "$ROOT_DIR"
-swift build -c release -Xswiftc -Osize -Xlinker -dead_strip
+swift build -c release --product "${APP_NAME}" -Xswiftc -Osize -Xlinker -dead_strip
 
-BIN_PATH="$(swift build -c release -Xswiftc -Osize -Xlinker -dead_strip --show-bin-path)/${APP_NAME}"
+BIN_PATH="$(swift build -c release --product "${APP_NAME}" -Xswiftc -Osize -Xlinker -dead_strip --show-bin-path)/${APP_NAME}"
 if [[ ! -f "$BIN_PATH" ]]; then
     echo "Error: Binary not found at $BIN_PATH"
     exit 1
@@ -36,6 +36,7 @@ if [[ -d "$ICON_BUNDLE" ]] && xcrun --find actool >/dev/null 2>&1; then
     if ! xcrun actool "$ICON_BUNDLE" \
         --compile "$RESOURCES_DIR" \
         --app-icon Schedule \
+        --compress-pngs \
         --platform macosx \
         --minimum-deployment-target 26.0 \
         --development-region en \

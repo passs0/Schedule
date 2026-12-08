@@ -74,6 +74,7 @@ struct CalendarManagerSheet: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
             }
         }
         .onAppear {
@@ -137,6 +138,12 @@ struct CalendarManagerSheet: View {
                     TextField("", text: $newHolidayLabel, prompt: Text("Holiday name"))
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
+                        .onSubmit {
+                            var updated = cal
+                            let day = CalendarDay(date: newHolidayDate, calendar: .current)
+                            updated.addHoliday(day, label: newHolidayLabel.isEmpty ? "Holiday" : newHolidayLabel)
+                            viewModel.upsertCalendar(updated)
+                        }
                     Button("Add") {
                         var updated = cal
                         let day = CalendarDay(date: newHolidayDate, calendar: .current)
@@ -182,6 +189,11 @@ struct CalendarManagerSheet: View {
                     TextField("", text: $icsURLText, prompt: Text("Paste .ics or webcal:// URL"))
                         .labelsHidden()
                         .textFieldStyle(.roundedBorder)
+                        .onSubmit {
+                            if !icsURLText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isImportingICS {
+                                importFromICSURL(into: cal)
+                            }
+                        }
                     Button(isImportingICS ? "Importing…" : "Fetch") {
                         importFromICSURL(into: cal)
                     }
@@ -189,6 +201,7 @@ struct CalendarManagerSheet: View {
                     Button(".ics File…") {
                         importFromLocalICSFile(into: cal)
                     }
+                    .disabled(isImportingICS)
                 }
 
                 if let importStatusMessage {
@@ -199,6 +212,11 @@ struct CalendarManagerSheet: View {
             }
 
             Section("Holidays (\(cal.workingCalendar.holidays.count))") {
+                if cal.workingCalendar.holidays.isEmpty {
+                    Text("No holidays added yet.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
 
                 let sortedDays = cal.workingCalendar.holidays.sorted()
                 ForEach(sortedDays, id: \.self) { day in
@@ -218,6 +236,8 @@ struct CalendarManagerSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.borderless)
+                        .help("Remove Holiday")
+                        .accessibilityLabel("Remove \(cal.holidayNames[day.isoString] ?? day.isoString)")
                     }
                 }
             }

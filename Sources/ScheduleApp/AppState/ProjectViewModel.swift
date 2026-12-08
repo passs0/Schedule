@@ -166,7 +166,13 @@ public final class ProjectViewModel {
     public var lastScheduleSummary: String?
     public var searchText: String = ""
 
-    public weak var undoManager: UndoManager?
+    public weak var undoManager: UndoManager? {
+        didSet {
+            if let undoManager, undoManager.levelsOfUndo == 0 {
+                undoManager.levelsOfUndo = 25
+            }
+        }
+    }
     private let onPersist: (ProjectDocument) -> Void
 
     public init(document: ProjectDocument, onPersist: @escaping (ProjectDocument) -> Void) {
